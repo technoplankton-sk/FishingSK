@@ -1145,7 +1145,7 @@
 
                 let itemTotal = currentPrice * item.qty;
                 total += itemTotal; 
-                const safeItemName = item.name.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                const safeItemName = item.name.replace(/'/g, "\\'").replace(/"/g, '\\"');
                 
                 list.innerHTML += `<div class="cart-item">
                     <div style="flex:1; text-align:left;"><b>${item.name}</b><br>${currentPrice} грн/шт ${currentPrice < item.price ? `<span style="color:#27ae60; font-size:11px;">(опт)</span>` : ''}</div>
@@ -1233,7 +1233,7 @@
     }
 
     function createCard(img, name, p1, p2, p3, desc) {
-        const safeName = name.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const safeName = name.replace(/'/g, "\\'").replace(/"/g, '\\"');
         const safeDesc = desc.replace(/'/g, "&apos;").replace(/`/g, "\\`");
         return `<div class="product-card">
             <div class="img-container" onclick="openImage('${img}')"><img src="${img}" onerror="this.onerror=null; this.src='Images/no-photo.jpg';"></div>
