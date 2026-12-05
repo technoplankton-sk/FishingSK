@@ -989,6 +989,7 @@
     })();
 
     let cart = JSON.parse(localStorage.getItem('fishingCart')) || [];
+    const catalogProducts = [];
     const emailInfo = "\nE-mail : olegkarpov078@gmail.com";
     const flavors = [
         {id:'pryajenka', name:'Пряжене молоко'}, {id:'polunitsya', name:'Полуниця'},
@@ -1043,6 +1044,18 @@
         localStorage.setItem('fishingCart', JSON.stringify(cart)); 
     }
 
+    function addProductByIndex(btn, idx) {
+        const prod = catalogProducts[idx];
+        if (!prod) return;
+        addToCart(btn, prod.name, prod.p1, prod.p2, prod.p3);
+    }
+
+    function openDescByIndex(idx) {
+        const prod = catalogProducts[idx];
+        if (!prod) return;
+        openDesc(prod.name, prod.desc);
+    }
+
     function addToCart(btn, name, price, priceOpt1 = null, priceOpt2 = null) { 
         const item = cart.find(i => i.name === name);
         if (item) {
@@ -1064,16 +1077,20 @@
         setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 500); }, 1500);
     }
 
-    function changeQty(name, delta) {
-        const item = cart.find(i => i.name === name);
+    function changeQtyByIndex(cartIdx, delta) {
+        const item = cart[cartIdx];
         if (item) {
             item.qty += delta;
-            if (item.qty <= 0) cart = cart.filter(i => i.name !== name);
+            if (item.qty <= 0) cart.splice(cartIdx, 1);
             updateCartUI(); openCart();
         }
     }
 
-    function removeFromCart(name) { cart = cart.filter(item => item.name !== name); updateCartUI(); openCart(); }
+    function removeFromCartByIndex(cartIdx) {
+        cart.splice(cartIdx, 1);
+        updateCartUI();
+        openCart();
+    }
     
     function clearCart() { 
         cart = [];
@@ -1136,7 +1153,7 @@
                 if(wMsg) wMsg.style.display = 'none';
             }
 
-            cart.forEach(item => { 
+            cart.forEach((item, cartIdx) => { 
                 let currentPrice = item.price;
                 if (item.name.includes('Технопланктон')) {
                     if (technoCount >= 100 && item.priceOpt2) currentPrice = item.priceOpt2;
@@ -1145,17 +1162,16 @@
 
                 let itemTotal = currentPrice * item.qty;
                 total += itemTotal; 
-                const safeItemName = item.name.replace(/'/g, "\\'").replace(/"/g, '\\"');
                 
                 list.innerHTML += `<div class="cart-item">
                     <div style="flex:1; text-align:left;"><b>${item.name}</b><br>${currentPrice} грн/шт ${currentPrice < item.price ? `<span style="color:#27ae60; font-size:11px;">(опт)</span>` : ''}</div>
                     <div class="qty-controls">
-                        <button class="qty-btn" onclick="changeQty('${safeItemName}', -1)">-</button>
+                        <button class="qty-btn" onclick="changeQtyByIndex(${cartIdx}, -1)">-</button>
                         <span>${item.qty}</span>
-                        <button class="qty-btn" onclick="changeQty('${safeItemName}', 1)">+</button>
+                        <button class="qty-btn" onclick="changeQtyByIndex(${cartIdx}, 1)">+</button>
                     </div>
                     <b>${itemTotal} грн</b>
-                    <span class="remove-item" onclick="removeFromCart('${safeItemName}')">✖</span>
+                    <span class="remove-item" onclick="removeFromCartByIndex(${cartIdx})">✖</span>
                 </div>`; 
             });
         }
@@ -1233,8 +1249,8 @@
     }
 
     function createCard(img, name, p1, p2, p3, desc) {
-        const safeName = name.replace(/'/g, "\\'").replace(/"/g, '\\"');
-        const safeDesc = desc.replace(/'/g, "&apos;").replace(/`/g, "\\`");
+        const idx = catalogProducts.length;
+        catalogProducts.push({ name, p1, p2: p2 || null, p3: p3 || null, desc });
         return `<div class="product-card">
             <div class="img-container" onclick="openImage('${img}')"><img src="${img}" onerror="this.onerror=null; this.src='Images/no-photo.jpg';"></div>
             <div class="item-name">${name}</div>
@@ -1245,9 +1261,9 @@
                 <div class="min-order-info">Мінімальне замовлення — 400 грн.<br>Збирайте кошик з різних позицій!</div>
             </div>
             <div class="card-buttons">
-                <button class="btn-desc" onclick='openDesc("${safeName}", \`${safeDesc}\`)'>Опис</button>
+                <button class="btn-desc" onclick="openDescByIndex(${idx})">Опис</button>
                 <div style="position: relative;">
-                    <button class="btn-buy" onclick="addToCart(this, '${safeName}', ${p1}, ${p2 || 'null'}, ${p3 || 'null'})">🛒У кошик</button>
+                    <button class="btn-buy" onclick="addProductByIndex(this, ${idx})">🛒У кошик</button>
                 </div>
                 <button class="btn-contact-item" onclick="openModal('contactModal')">📞 Контакти</button>
             </div>
