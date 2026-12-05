@@ -835,7 +835,6 @@
         </a>
     </p>
 </footer>
-
 <div id="cartModal" class="modal-bg" onclick="handleBgClick(event)">
     <div class="modal-content" onclick="event.stopPropagation()">
         <span style="position:absolute; right:15px; top:10px; cursor:pointer; font-size:24px;" onclick="closeModal('cartModal')">&times;</span>
@@ -1146,16 +1145,17 @@
 
                 let itemTotal = currentPrice * item.qty;
                 total += itemTotal; 
+                const safeItemName = item.name.replace(/'/g, "\\'").replace(/"/g, '&quot;');
                 
                 list.innerHTML += `<div class="cart-item">
                     <div style="flex:1; text-align:left;"><b>${item.name}</b><br>${currentPrice} грн/шт ${currentPrice < item.price ? `<span style="color:#27ae60; font-size:11px;">(опт)</span>` : ''}</div>
                     <div class="qty-controls">
-                        <button class="qty-btn" onclick="changeQty('${item.name.replace(/'/g, "\\'")}', -1)">-</button>
+                        <button class="qty-btn" onclick="changeQty('${safeItemName}', -1)">-</button>
                         <span>${item.qty}</span>
-                        <button class="qty-btn" onclick="changeQty('${item.name.replace(/'/g, "\\'")}', 1)">+</button>
+                        <button class="qty-btn" onclick="changeQty('${safeItemName}', 1)">+</button>
                     </div>
                     <b>${itemTotal} грн</b>
-                    <span class="remove-item" onclick="removeFromCart('${item.name.replace(/'/g, "\\'")}')">✖</span>
+                    <span class="remove-item" onclick="removeFromCart('${safeItemName}')">✖</span>
                 </div>`; 
             });
         }
@@ -1233,8 +1233,8 @@
     }
 
     function createCard(img, name, p1, p2, p3, desc) {
-        const safeName = name.replace(/'/g, "\\'");
-        const safeDesc = desc.replace(/'/g, "&apos;");
+        const safeName = name.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        const safeDesc = desc.replace(/'/g, "&apos;").replace(/`/g, "\\`");
         return `<div class="product-card">
             <div class="img-container" onclick="openImage('${img}')"><img src="${img}" onerror="this.onerror=null; this.src='Images/no-photo.jpg';"></div>
             <div class="item-name">${name}</div>
